@@ -1,6 +1,6 @@
 # My TraceRoot contributions
 
-A portfolio of public contributions by [@sapogeth](https://github.com/sapogeth) across TraceRoot and Personal Agent Bench. The linked pull requests contain the code, review discussions, and current status.
+A portfolio of contributions and engineering investigations by [@sapogeth](https://github.com/sapogeth) across TraceRoot and Personal Agent Bench. The linked pull requests contain the code, review discussions, and current status.
 
 | Project | Contribution | Pull request |
 | --- | --- | --- |
@@ -15,6 +15,12 @@ Explicit nulls in OTLP collections and attributes could fail transformation and 
 ## ClickHouse ingestion performance
 
 A batch containing only child spans checks whether the trace already exists before it creates a placeholder. For that project-scoped existence check, the patch removes `FINAL` while keeping the distinct trace IDs. The change relies on TraceRoot's shipped table schema, where deduplication cannot remove the last visible row for a matching key. The review checked the shipped schema against live ClickHouse and measured both the query and a local Celery-backed workload. [Pull request and benchmarks](https://github.com/traceroot-ai/traceroot/pull/3886)
+
+## Trace Detail investigation
+
+Reproduced a case where Trace Detail hides a persisted parent span until the root arrives. The worker retains the first rootless batch's provisional trace start. When a later batch contains a span that started more than one hour before that provisional start, the reader's time filter omits it. The reproduction used the actual OTLP ingestion route, S3-compatible storage, Redis-backed Celery, and the project's ClickHouse migrations. [Issue #3947](https://github.com/traceroot-ai/traceroot/issues/3947)
+
+A local Bloom-indexed prototype restored the missing spans and passed all 11 original scenarios plus two assertions from a forced root/parent write interleaving, including with the change from #3886 applied. In a synthetic 12-partition fixture with four concurrent readers, the Bloom index cut an ordinary pending trace read from 393,218 rows in the unindexed prototype to 2 rows. Upstream already read 2 rows, and p50 still rose from 23.82 ms upstream to 34.52 ms with the index. Live ClickHouse tests also showed that a worker-side rewrite can retain a stale placeholder or replace the root, depending on how it versions the row. The investigation is at the maintainer-discussion stage, with a separate earliest-span bound as the next design to evaluate. [Issue #3947](https://github.com/traceroot-ai/traceroot/issues/3947) · [Related ingestion change #3886](https://github.com/traceroot-ai/traceroot/pull/3886)
 
 ## Harbor verifier correctness
 
