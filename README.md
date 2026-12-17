@@ -1,11 +1,12 @@
 # My TraceRoot contributions
 
-A portfolio of contributions and engineering investigations by [@sapogeth](https://github.com/sapogeth) across TraceRoot and Personal Agent Bench. The linked pull requests contain the code, review discussions, and current status.
+A portfolio of contributions and engineering investigations by [@sapogeth](https://github.com/sapogeth) across TraceRoot, TraceRoot Harbor, and Personal Agent Bench. The linked pull requests contain the code, review discussions, and current status.
 
 | Project | Contribution | Pull request |
 | --- | --- | --- |
 | TraceRoot | Preserve valid spans when OTLP JSON contains explicit nulls | [#3867](https://github.com/traceroot-ai/traceroot/pull/3867) |
 | TraceRoot | Speed up project-scoped trace existence lookups in the ingestion worker | [#3886](https://github.com/traceroot-ai/traceroot/pull/3886) |
+| TraceRoot Harbor | Verify dataset snapshots before registering evaluation runs | [#23](https://github.com/traceroot-ai/traceroot-harbor/pull/23) |
 | Personal Agent Bench | Preserve missing Harbor grades as verifier failures | [#12](https://github.com/traceroot-ai/personal-agent-bench/pull/12) |
 
 ## OTLP ingestion reliability
@@ -21,6 +22,10 @@ A batch containing only child spans checks whether the trace already exists befo
 Reproduced a case where Trace Detail hides a persisted parent span until the root arrives. The worker retains the first rootless batch's provisional trace start. When a later batch contains a span that started more than one hour before that provisional start, the reader's time filter omits it. The reproduction used the actual OTLP ingestion route, S3-compatible storage, Redis-backed Celery, and the project's ClickHouse migrations. [Issue #3947](https://github.com/traceroot-ai/traceroot/issues/3947)
 
 A local Bloom-indexed prototype restored the missing spans and passed all 11 original scenarios plus two assertions from a forced root/parent write interleaving, including with the change from #3886 applied. In a synthetic 12-partition fixture with four concurrent readers, the Bloom index cut an ordinary pending trace read from 393,218 rows in the unindexed prototype to 2 rows. Upstream already read 2 rows, and p50 still rose from 23.82 ms upstream to 34.52 ms with the index. Live ClickHouse tests also showed that a worker-side rewrite can retain a stale placeholder or replace the root, depending on how it versions the row. The investigation is at the maintainer-discussion stage, with a separate earliest-span bound as the next design to evaluate. [Issue #3947](https://github.com/traceroot-ai/traceroot/issues/3947) · [Related ingestion change #3886](https://github.com/traceroot-ai/traceroot/pull/3886)
+
+## Harbor dataset import reliability
+
+Concurrent imports could register an evaluation run against a dataset snapshot containing cases from another job. The proposed fix reads back the immutable version and verifies case IDs, inputs, and metadata before registering the run. If the snapshot differs, the importer retries against an explicit base and uses a stable repair key so a later retry can reuse the matching version. Local verification covered 13 focused regression cases and a CLI replay that simulated lost responses over loopback HTTP. The default suite passed 160 tests. [Pull request and verification](https://github.com/traceroot-ai/traceroot-harbor/pull/23)
 
 ## Harbor verifier correctness
 
