@@ -6,6 +6,7 @@ A portfolio of contributions and engineering investigations by [@sapogeth](https
 | --- | --- | --- |
 | TraceRoot | Preserve valid spans when OTLP JSON contains explicit nulls | [#3867](https://github.com/traceroot-ai/traceroot/pull/3867) |
 | TraceRoot | Speed up project-scoped trace existence lookups in the ingestion worker | [#3886](https://github.com/traceroot-ai/traceroot/pull/3886) |
+| TraceRoot | Reduce peak memory allocations during credential redaction | [#4193](https://github.com/traceroot-ai/traceroot/pull/4193) |
 | TraceRoot Harbor | Verify dataset snapshots before registering evaluation runs | [#23](https://github.com/traceroot-ai/traceroot-harbor/pull/23) |
 | Personal Agent Bench | Preserve missing Harbor grades as verifier failures | [#12](https://github.com/traceroot-ai/personal-agent-bench/pull/12) |
 
@@ -16,6 +17,10 @@ Explicit nulls in OTLP collections and attributes could fail transformation and 
 ## ClickHouse ingestion performance
 
 A batch containing only child spans checks whether the trace already exists before it creates a placeholder. For that project-scoped existence check, the patch removes `FINAL` while keeping the distinct trace IDs. The change relies on TraceRoot's shipped table schema, where deduplication cannot remove the last visible row for a matching key. The review checked the shipped schema against live ClickHouse and measured both the query and a local Celery-backed workload. [Pull request and benchmarks](https://github.com/traceroot-ai/traceroot/pull/3886)
+
+## Credential redaction performance
+
+The redactor streams candidate offsets for trace fields above 64 Ki characters, preserving credential matching and replacement behavior. In a local benchmark with a 2.15 MB OTLP batch, peak traced Python allocations fell by **14.3%**, from 3,163,665 to 2,709,923 bytes. [Pull request and benchmarks](https://github.com/traceroot-ai/traceroot/pull/4193)
 
 ## Trace Detail investigation
 
