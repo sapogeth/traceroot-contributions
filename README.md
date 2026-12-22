@@ -1,6 +1,21 @@
-# Upstream contributions
+# TraceRoot Contributions
 
-Proposed fixes and engineering investigations submitted by [@sapogeth](https://github.com/sapogeth). All six pull requests below were open and unmerged on 2026-12-22. Follow the upstream links for current review status. Measurements are local results reported with the contributions.
+An evidence index for upstream TraceRoot, Harbor, Personal Agent Bench, and AgentBus proposals submitted by [@sapogeth](https://github.com/sapogeth).
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="docs/visuals/workflow-mobile.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/visuals/workflow.png">
+  <source media="(max-width: 600px)" srcset="docs/visuals/workflow-mobile.gif">
+  <img src="docs/visuals/workflow.gif" alt="One proposed TraceRoot ingest path decodes an OTLP batch, normalizes nullable input and preserves valid spans for staging." width="1200">
+</picture>
+
+[PR index](#pull-requests) · [OTLP ingest](#otlp-ingestion-reliability) · [Harbor import](#harbor-dataset-import-reliability)
+
+## How to review
+
+Open a PR below for its patch, reproduction and review status. The diagram illustrates [TraceRoot #3867](https://github.com/traceroot-ai/traceroot/pull/3867), a proposed fix for explicit nulls during transformation. Benchmarks in the notes are contributor-reported local workloads. The six PRs were open when checked on Dec 22, 2026. Follow the upstream links for their latest status.
+
+## Pull requests
 
 | Project | Contribution | Pull request |
 | --- | --- | --- |
