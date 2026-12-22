@@ -1,6 +1,6 @@
-# My TraceRoot contributions
+# Upstream contributions
 
-A portfolio of contributions and engineering investigations by [@sapogeth](https://github.com/sapogeth) across TraceRoot, TraceRoot Harbor, and Personal Agent Bench. The linked pull requests contain the code, review discussions, and current status.
+Proposed fixes and engineering investigations submitted by [@sapogeth](https://github.com/sapogeth). All six pull requests below were open and unmerged on 2026-12-22. Follow the upstream links for current review status. Measurements are local results reported with the contributions.
 
 | Project | Contribution | Pull request |
 | --- | --- | --- |
@@ -9,6 +9,7 @@ A portfolio of contributions and engineering investigations by [@sapogeth](https
 | TraceRoot | Reduce peak memory allocations during credential redaction | [#4193](https://github.com/traceroot-ai/traceroot/pull/4193) |
 | TraceRoot Harbor | Verify dataset snapshots before registering evaluation runs | [#23](https://github.com/traceroot-ai/traceroot-harbor/pull/23) |
 | Personal Agent Bench | Preserve missing Harbor grades as verifier failures | [#12](https://github.com/traceroot-ai/personal-agent-bench/pull/12) |
+| AgentBus Cockpit | Preserve the latest conversation turn while loading older history | [#140](https://github.com/StaysUp/agentbus-cockpit/pull/140) |
 
 ## OTLP ingestion reliability
 
@@ -24,9 +25,9 @@ The redactor streams candidate offsets for trace fields above 64 Ki characters, 
 
 ## Trace Detail investigation
 
-Reproduced a case where Trace Detail hides a persisted parent span until the root arrives. The worker retains the first rootless batch's provisional trace start. When a later batch contains a span that started more than one hour before that provisional start, the reader's time filter omits it. The reproduction used the actual OTLP ingestion route, S3-compatible storage, Redis-backed Celery, and the project's ClickHouse migrations. [Issue #3947](https://github.com/traceroot-ai/traceroot/issues/3947)
+Reproduced a case where Trace Detail hides a persisted parent span until the root arrives. The worker retains the first rootless batch's provisional trace start. When a later batch contains a span that started more than one hour before that provisional start, the reader's time filter omits it. The reproduction used the actual OTLP ingestion route, S3-compatible storage, Redis-backed Celery, and the project's ClickHouse migrations. [Reproduction comment on #3947](https://github.com/traceroot-ai/traceroot/issues/3947#issuecomment-7777346387)
 
-A local Bloom-indexed prototype restored the missing spans and passed all 11 original scenarios plus two assertions from a forced root/parent write interleaving, including with the change from #3886 applied. In a synthetic 12-partition fixture with four concurrent readers, the Bloom index cut an ordinary pending trace read from 393,218 rows in the unindexed prototype to 2 rows. Upstream already read 2 rows, and p50 still rose from 23.82 ms upstream to 34.52 ms with the index. Live ClickHouse tests also showed that a worker-side rewrite can retain a stale placeholder or replace the root, depending on how it versions the row. The investigation is at the maintainer-discussion stage, with a separate earliest-span bound as the next design to evaluate. [Issue #3947](https://github.com/traceroot-ai/traceroot/issues/3947) · [Related ingestion change #3886](https://github.com/traceroot-ai/traceroot/pull/3886)
+A local Bloom-indexed prototype restored the missing spans and passed all 11 original scenarios plus two assertions from a forced root/parent write interleaving, including with the change from #3886 applied. In a synthetic 12-partition fixture with four concurrent readers, the Bloom index cut an ordinary pending trace read from 393,218 rows in the unindexed prototype to 2 rows. Upstream already read 2 rows, and p50 still rose from 23.82 ms upstream to 34.52 ms with the index. Live ClickHouse tests also showed that a worker-side rewrite can retain a stale placeholder or replace the root, depending on how it versions the row. The investigation is at the maintainer-discussion stage, with a separate earliest-span bound as the next design to evaluate. [Reproduction comment on #3947](https://github.com/traceroot-ai/traceroot/issues/3947#issuecomment-7777346387) · [Related ingestion change #3886](https://github.com/traceroot-ai/traceroot/pull/3886)
 
 ## Harbor dataset import reliability
 
@@ -35,3 +36,7 @@ Concurrent imports could register an evaluation run against a dataset snapshot c
 ## Harbor verifier correctness
 
 When the benchmark world failed to export a grade, the upstream verifier emitted valid zero rewards. The patch leaves rewards absent so Harbor records a verifier exception. In a local Docker comparison with Harbor 0.28.0 and a rebuilt pre-split world, upstream recorded valid zero rewards and the patched verifier produced `RewardFileNotFoundError`. Bayline calibration classified both runs as infrastructure failures, so this change concerns Harbor rewards and their downstream consumers. The original stale image from the report was unavailable. [Pull request and reproduction context](https://github.com/traceroot-ai/personal-agent-bench/pull/12) · [Original report](https://github.com/traceroot-ai/personal-agent-bench/pull/11)
+
+## AgentBus conversation history
+
+A history page could arrive after a newer refresh and drop the newest turn. The patch rechecks freshness before publishing and preserves deeper history together with its cursor when the heads match. OpenAI Codex investigated, authored, and tested the patch. The PR adds regression coverage. The reported full-suite result includes existing upstream tests, and the browser replay used controlled responses. [Upstream PR #140](https://github.com/StaysUp/agentbus-cockpit/pull/140)
