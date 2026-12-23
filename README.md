@@ -13,7 +13,7 @@ An evidence index for upstream TraceRoot, Harbor, Personal Agent Bench, and Agen
 
 ## How to review
 
-Open a PR below for its patch, reproduction and review status. The diagram illustrates [TraceRoot #3867](https://github.com/traceroot-ai/traceroot/pull/3867), a proposed fix for explicit nulls during transformation. Benchmarks in the notes are contributor-reported local workloads. The six PRs were open when checked on Dec 22, 2026. Follow the upstream links for their latest status.
+Open a PR below for its patch, reproduction and review status. The diagram illustrates [TraceRoot #3867](https://github.com/traceroot-ai/traceroot/pull/3867), a proposed fix for explicit nulls during transformation. Benchmarks in the notes are contributor-reported local workloads. AgentBus Cockpit #140 merged upstream on Dec 23, 2026. The other five PRs were open at the latest check.
 
 ## Pull requests
 
@@ -24,7 +24,7 @@ Open a PR below for its patch, reproduction and review status. The diagram illus
 | TraceRoot | Reduce peak memory allocations during credential redaction | [#4193](https://github.com/traceroot-ai/traceroot/pull/4193) |
 | TraceRoot Harbor | Verify dataset snapshots before registering evaluation runs | [#23](https://github.com/traceroot-ai/traceroot-harbor/pull/23) |
 | Personal Agent Bench | Preserve missing Harbor grades as verifier failures | [#12](https://github.com/traceroot-ai/personal-agent-bench/pull/12) |
-| AgentBus Cockpit | Preserve the latest conversation turn while loading older history | [#140](https://github.com/StaysUp/agentbus-cockpit/pull/140) |
+| AgentBus Cockpit | Preserve the latest conversation turn while loading older history | [#140 · merged](https://github.com/StaysUp/agentbus-cockpit/pull/140) |
 
 ## OTLP ingestion reliability
 
